@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식단표_2026-12-08_3</title>
+<style>
+  :root {
+    --bg: #faf8f5; --card: #ffffff; --ink: #2b2a28; --sub: #77736c; --line: #e7e2da;
+    --accent: #c8553d; --accent-soft: #f6e3dd; --kr: #2f6f5e; --kr-soft: #dcefe8;
+    --etc: #4a5fa8; --etc-soft: #e1e6f6; --done: #b9b4ab;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+         line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  header { padding: 28px 20px 8px; max-width: 920px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  header .date { color: var(--sub); font-size: 0.9rem; margin-top: 2px; }
+  header .alert { margin-top: 12px; background: #fff4e5; border: 1px solid #f0c98a; color: #7a4b00; border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; }
+  header .alert div + div { margin-top: 4px; }
+  nav { position: sticky; top: 0; z-index: 5; background: var(--bg);
+        border-bottom: 1px solid var(--line); }
+  nav .in { max-width: 920px; margin: 0 auto; display: flex; gap: 6px; padding: 10px 20px; }
+  nav button { flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+               padding: 12px 8px; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer;
+               font-family: inherit; }
+  nav button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  nav button .n { font-weight: 400; opacity: 0.7; font-size: 0.85em; margin-left: 4px; }
+  main { max-width: 920px; margin: 0 auto; padding: 16px 20px 60px; }
+  section[hidden] { display: none; }
+
+  /* 이번 주 식단 */
+  .week { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .week th { text-align: left; color: var(--sub); font-weight: 500; font-size: 0.85rem; padding: 0 12px; }
+  .day { background: var(--card); cursor: pointer; }
+  .day td { padding: 14px 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .day td:first-child { border-left: 1px solid var(--line); border-radius: 12px 0 0 12px; width: 56px; text-align: center; }
+  .day td:last-child { border-right: 1px solid var(--line); border-radius: 0 12px 12px 0; width: 36px; color: var(--sub); text-align: center; }
+  .day:hover td { background: #fffdf9; }
+  .day.today td { border-color: var(--accent); }
+  .dname { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+           background: var(--bg); font-weight: 700; }
+  .today .dname { background: var(--accent); color: #fff; }
+  .menu { font-weight: 600; }
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+  .tag.kr { background: var(--kr-soft); color: var(--kr); }
+  .tag.etc { background: var(--etc-soft); color: var(--etc); }
+  .tag.soup { background: var(--accent-soft); color: var(--accent); }
+  .tag.side { background: #efece6; color: var(--sub); }
+  .detail td { padding: 0 4px 8px; }
+  .detail[hidden] { display: none; }
+  .recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .recipe { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .recipe h3 { margin: 0 0 2px; font-size: 1.1rem; }
+  .recipe .src { color: var(--sub); font-size: 0.8rem; margin-bottom: 10px; }
+  .md table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 0.92rem; }
+  .md th, .md td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: left; vertical-align: top; }
+  .md th { color: var(--sub); font-weight: 500; }
+  .md p { margin: 6px 0; }
+  .md .li { padding-left: 1.1em; text-indent: -1.1em; margin: 3px 0; }
+  .md .li.sub { padding-left: 2.2em; }
+  .md .cont { padding-left: 1.4em; margin: 2px 0; }
+  .notes { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px; }
+  .notes summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+
+  /* 장보기 · 소스 */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; flex-wrap: wrap; }
+  .bar .count { color: var(--sub); }
+  .bar .count b { color: var(--ink); }
+  .bar button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .bar label { color: var(--sub); font-size: 0.9rem; cursor: pointer; }
+  .list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .list li { border-bottom: 1px solid var(--line); }
+  .list li:last-child { border-bottom: 0; }
+  .list label { display: grid; grid-template-columns: 28px 1fr; gap: 6px 10px; padding: 12px 16px; cursor: pointer; }
+  .list input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--kr); cursor: pointer; }
+  .list .nm { font-weight: 600; }
+  .list .amt { color: var(--accent); font-weight: 500; margin-left: 6px; }
+  .list .use { grid-column: 2; color: var(--sub); font-size: 0.85rem; margin-top: -4px; }
+  .list li.done .nm, .list li.done .amt { color: var(--done); text-decoration: line-through; }
+  .list li.done .use { color: var(--done); }
+  .hide-done li.done { display: none; }
+  .foot { margin-top: 16px; color: var(--sub); font-size: 0.85rem; }
+  .foot .md p { margin: 4px 0; }
+  .source { max-width: 920px; margin: 0 auto; padding: 0 20px 40px; color: var(--sub); font-size: 0.78rem; }
+
+  @media (max-width: 560px) {
+    header h1 { font-size: 1.3rem; }
+    nav button { font-size: 0.92rem; padding: 10px 4px; }
+    .week td.sidecol { display: block; border: 0 !important; padding-top: 0 !important; }
+    .week th.sidecol { display: none; }
+  }
+  @media print {
+    nav, .bar button, .bar label { display: none; }
+    section[hidden] { display: block !important; }
+    .detail[hidden] { display: table-row !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="date" id="date"></div>
+</header>
+<nav><div class="in" role="tablist">
+  <button role="tab" data-tab="week" aria-selected="true">이번 주 식단</button>
+  <button role="tab" data-tab="shop" aria-selected="false">장보기<span class="n" id="n-shop"></span></button>
+  <button role="tab" data-tab="sauce" aria-selected="false">필요한 소스<span class="n" id="n-sauce"></span></button>
+</div></nav>
+<main>
+  <section id="tab-week">
+    <table class="week">
+      <thead><tr><th>요일</th><th>메인 메뉴</th><th class="sidecol">국 또는 사이드</th><th></th></tr></thead>
+      <tbody id="week-body"></tbody>
+    </table>
+    <details class="notes"><summary>이렇게 짠 이유 · 미리 해 둘 일</summary><div class="md" id="week-notes"></div></details>
+  </section>
+  <section id="tab-shop" hidden>
+    <div class="bar">
+      <div class="count" id="shop-count"></div>
+      <div><label><input type="checkbox" id="shop-hide"> 담은 것 숨기기</label>
+        <button data-reset="shop">체크 모두 지우기</button></div>
+    </div>
+    <ul class="list" id="shop-list"></ul>
+    <div class="foot md" id="shop-foot"></div>
+  </section>
+  <section id="tab-sauce" hidden>
+    <div class="bar">
+      <div class="count" id="sauce-count"></div>
+      <div><label><input type="checkbox" id="sauce-hide"> 확인한 것 숨기기</label>
+        <button data-reset="sauce">체크 모두 지우기</button></div>
+    </div>
+    <ul class="list" id="sauce-list"></ul>
+    <div class="foot">집에 있는지 확인하고 체크하세요. 소스는 지침대로 양 없이 이름만 적었습니다.</div>
+  </section>
+</main>
+<div class="source" id="source"></div>
+
+<script>
+const MD = "# 한 주간 가족 저녁 식단표\n\n읽은 파일: .claude/skills/weekly-dinner-plan/SKILL.md · 지침.md · 과제정의서_구술.md · 표기통일.md · 결과물/식단표_2026-12-08_2.md(바로 앞 식단표, 반복·닭요리 확인용) · 레시피/메인/한식/김치찜.md · 레시피/메인/한식/매곰대패삼겹.md · 레시피/메인/한식/오리주물럭.md · 레시피/메인/그외/목살스테이크.md · 레시피/메인/그외/부타노가쿠니.md · 레시피/메인/그외/봉골레 수제비.md · 레시피/메인/그외/매콤짬뽕파스타.md · 레시피/국/된장찌개.md · 레시피/국/우삼겹갈비탕.md · 레시피/국/얼큰만둣국.md · 레시피/사이드/계란찜.md · 레시피/사이드/우삼겹 숙주볶음.md · 레시피/사이드/양배추 돼지고기 볶음.md · 레시피/사이드/집코바치킨.md\n\u003e 대상 주: 12/14(월)~12/20(일)\n\u003e 확인 필요: 표기 양배추 ↔ 양비추(양배추 돼지고기 볶음) · 표기 다진 파 ↔ 파(우삼겹갈비탕) · 표기 파 ↔ 대파(양배추 돼지고기 볶음)\n\n## 1. 요일별 표\n\n| 요일 | 메인 메뉴 | 국 또는 사이드 메뉴 | 레시피 |\n|---|---|---|---|\n| 월 | 봉골레 수제비 (메인 · 그 외) | 사이드: 양배추 돼지고기 볶음 | 아래 A · B |\n| 화 | 목살스테이크 (메인 · 그 외) | 사이드: 계란찜 | 아래 C · D |\n| 수 | 부타노가쿠니 (메인 · 그 외) | 사이드: 우삼겹 숙주볶음 | 아래 E · F |\n| 목 | 매곰대패삼겹 (메인 · 한식) | 국: 우삼겹갈비탕 | 아래 G · H |\n| 금 | 오리주물럭 (메인 · 한식) | 국: 얼큰만둣국 | 아래 I · J |\n| 토 | 매콤짬뽕파스타 (메인 · 그 외) | 사이드: 집코바치킨 | 아래 K · L |\n| 일 | 김치찜 (메인 · 한식) | 국: 된장찌개 | 아래 M · N |\n\n- **메뉴 고르기**: 예약 자동 실행: PM이 \u0027알아서\u0027 기준(지침 1·2·4)으로 골라 확인 없이 확정. 국 레시피가 3개(된장찌개·우삼겹갈비탕·얼큰만둣국)뿐이라 한식 3일 · 그 외 4일로 짰습니다.\n- **메뉴 분류**: 14개 모두 레시피 파일의 분류(폴더 `메인/한식`, `메인/그외`, `국`, `사이드`)를 그대로 따랐습니다. (기준 없음) 메뉴는 없습니다.\n- **국 또는 사이드 붙이기 (지침 1)**: 한식 메인 3개(매곰대패삼겹·오리주물럭·김치찜)에는 국을, 그 외 식사 메인 4개에는 사이드를 붙였습니다.\n- **반복 확인 (지침 2)**:\n  - 한 주 안에 같은 메뉴는 없습니다.\n  - 바로 앞 식단표(`식단표_2026-12-08_2.md`)와 겹치는 메뉴는 2개이며 둘 다 4일 넘게 떨어져 있습니다.\n    - 계란찜: 앞 식단표 화요일 → 이번 화요일, 7일 뒤\n    - 집코바치킨: 앞 식단표 수요일 → 이번 토요일, 10일 뒤\n  - 앞 식단표의 된장찌개2·갈비탕은 이번 주 된장찌개·우삼겹갈비탕과 다른 파일(다른 메뉴)입니다.\n- **닭요리 2일 연속 금지 (지침 4)**: 재료 표에 닭고기가 있는 메뉴는 집코바치킨(닭다리살) 하나로, 토요일에만 있습니다. 앞 식단표 일요일(우삼겹리조또 · 깻잎김치)은 닭요리가 아니고, 이번 일요일(김치찜 · 된장찌개)도 닭요리가 아니어서 다음 주 월요일 배치에 제약을 남기지 않습니다. 매콤짬뽕파스타의 치킨스톡은 닭고기 재료가 아니어서 세지 않았고, 어차피 집코바치킨과 같은 날입니다.\n- **요일 배치**: 배치 기준은 스킬에 (미정)입니다. 과제 목적(버려지는 식재료 줄이기)에 맞춰 아래처럼 놓았습니다.\n  - 빨리 상하는 백합 조개는 장 본 직후인 월요일(봉골레 수제비)에, 숙주는 수요일(우삼겹 숙주볶음)에 씁니다.\n  - 양배추: 월(양배추 돼지고기 볶음, 900g 반통)에 쓰고 남은 반통을 화(목살스테이크)에 곁들이는 양배추 샐러드에 씁니다.\n  - 목살: 양배추 돼지고기 볶음의 돼지고기는 \"삼겹살, 목살, 전지 중 1택\"이라 목살을 고르면 월·화에 목살을 이어서 씁니다.\n  - 우삼겹: 수(우삼겹 숙주볶음 300g)·목(우삼겹갈비탕)에 이어서 씁니다.\n  - 당면: 목(우삼겹갈비탕, 선택사항)·금(얼큰만둣국)에 이어서 씁니다.\n  - 계란: 화(계란찜)·수(부타노가쿠니)·금(얼큰만둣국)에 씁니다.\n  - 대파: 월~일 거의 매일 씁니다. 청양고추는 수·토·일에, 양파는 수·금·토·일에 씁니다.\n  - 매콤짬뽕파스타의 해산물은 \"냉동실에 있는 것\"이라 주 후반(토)에 놓았습니다. 잘 익은 김치는 오래 두어도 되는 재료라 김치찜을 일요일에 놓았습니다.\n  - **미리 해 둘 일 (레시피에 적힌 시간 그대로)**: 부타노가쿠니는 약불에서 70분 + 5분 졸이므로 수요일에 시간을 넉넉히 잡습니다. 김치찜은 중약불에서 30분 이상 끓입니다.\n\n## 2. 메뉴별 레시피\n\n### A. 봉골레 수제비 (레시피/메인/그외/봉골레 수제비.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 밀가루 (수제비 반죽) | 500g (감자전분 들어갈 경우 450 (단위 자료 없음)) |\n| 물 (수제비 반죽) | 150g정도 |\n| 감자전분 (수제비 반죽) | 50 (단위 자료 없음) |\n| 백합 조개 | 양 없음 |\n| 올리브오일 | 양 없음 |\n| 마늘 | 양 없음 |\n| 버터 | 200g 정도 |\n\n**만드는 법**\n1. 수제비 반죽: 밀가루 1 / 물 3/1. 전 밀가루 500g 물 150g정도 넣은 것 같아요. 거기에 감자전분도 좀 넣어주면 굳! 감자전분 들어갈 경우 밀가루는 450 전분은 50으로!\n2. 백합 조개 육수 내주고 올리브오일에 마늘 넣어 볶다가\n3. 수제비 넣고 버터 많이 넣어 볶아요! 버터는 한 200g 정도예요.\n4. 농도가 약간 걸쭉해지면 완성!\n\n**팁**\n- (자료 없음)\n\n### B. 양배추 돼지고기 볶음 (레시피/사이드/양배추 돼지고기 볶음.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 양배추 | 900g(반통) |\n| 파 | 1대 |\n| 식용유 | 3T |\n| 돼지고기 | 300g(삼겹살, 목살, 전지 중 1택) |\n| 간장 | 1T |\n| 소금 | 한꼬집 |\n| 굴소스 | 2T |\n| 후추 | 0.5T |\n\n**만드는 법**\n1. 양배추 900g을 굵직하게 썰고 파 1대는 흰부분 위주로 어슷썰어서 준비해주세요.\n2. 팬에 식용유 3T를 넣고 달궈지면 파기름을 내주세요.\n3. 돼지고기 300g를 넣고 볶다가 고기가 어느정도 익으면 간장 1T를 넣어주세요.\n4. 고기에 간이 배면 양비추를 넣고 소금 한꼬집을 넣어주세요.\n5. 양배추의 숨이 죽으면 굴소스 2T, 후추 0.5T를 넣고 볶아주면 끝!\n\n**팁**\n- (자료 없음)\n\n### C. 목살스테이크 (레시피/메인/그외/목살스테이크.md)\n**분량**: 넉넉한 2인분\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 간장 (양념) | 3 |\n| 굴소스 (양념) | 2 |\n| 맛술 (양념) | 2 |\n| 설탕 (양념) | 3 |\n| 물 (양념) | 5 |\n| 다진 마늘 (양념) | 1 |\n| 목살 (만드는 법에만 나옴) | 4-5덩이정도 |\n| 전분 (만드는 법에만 나옴) | 양 없음 |\n| 기름 (만드는 법에만 나옴) | 양 없음 |\n| 양배추 샐러드 (만드는 법에만 나옴) | 양 없음 |\n\n**만드는 법**\n1. 양념: 간장3, 굴소스2, 맛술2, 설탕3, 물5, 다진 마늘 1\n2. 목살(4-5덩이정도) 칼집 내고 전분 묻혀 기름두른 팬에 노릇노릇 구워주세요!\n3. 양념 부어주고 약불로 줄여 양념이 잘 베이게 구워주면 완성\n4. 양배추 샐러드랑 같이 먹으면 더 맛있어유\n\n**팁**\n- 간장 5 짜다는 후기가 있어 레시피 수정했습니다!! 간장 3 해주세요..\n\n### D. 계란찜 (레시피/사이드/계란찜.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 계란 | 3개 |\n| 참치액 | 1 (단위 없음) |\n| 소금 | 조금 (참치액 없을 경우 더 추가) |\n| 물 | 300ml |\n\n**만드는 법**\n1. 계란3개 풀어주기\n2. 참치액1, 소금 조금, 물300ml 넣어주기 (참치액 없을 경우 소금 더 추가)\n3. 잘 섞어서 체에 한번 걸러주기\n4. 전자레인지 3분돌리면 끝!\n\n**팁**\n- 전자레인지 화력에 따라 다를 수 있으니, 3분 돌려주고 안익었으면 30초단위로 더 돌려주세요\n\n### E. 부타노가쿠니 (레시피/메인/그외/부타노가쿠니.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 통삼겹살 | 양 없음 |\n| 물 | 500ml |\n| 설탕 | 3스푼 |\n| 꿀 | 1스푼 |\n| 간장 | 100ml |\n| 미림 | 100ml |\n| 참치액 | 2스푼 |\n| 다진 마늘 | 1스푼 |\n| 다진 생강 | 1스푼 |\n| 대파 파란 부분 | 양 없음 |\n| 계란 (고명) | 양 없음 |\n| 대파 (고명) | 양 없음 |\n| 식초 (고명) | 1스푼 |\n| 소금 (고명) | 1스푼 |\n\n**만드는 법**\n1. 통삼겹살을 큼직하게 자르고 팬에 겉면이 노릇해지도록 구워주세요.\n2. 냄비에 물과 설탕, 꿀, 간장, 미림, 참치액, 마늘, 생강, 대파를 넣어주세요.\n3. 고기를 넣고 약불에서 70분간 끓여주세요. 중간중간 물을 보충해 줍니다.\n4. 계란은 식초와 소금을 넣은 끓는 물에 7분간 삶아 찬물에 식혀 껍질을 벗겨주세요.\n5. 70분 뒤 계란을 넣고 5분 더 졸여주면 완성!\n\n**팁**\n- 계란은 삶기 전 냉장고에서 꺼내 30분 이상 실온에 두면 삶을 때 깨지는 것을 줄일 수 있어요.\n\n### F. 우삼겹 숙주볶음 (레시피/사이드/우삼겹 숙주볶음.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 우삼겹 | 300g |\n| 숙주 | 300g |\n| 양파 | 1개 |\n| 대파 | 1대 |\n| 청양고추 | 1개 |\n| 다진 마늘 | 1스푼 |\n| 고춧가루 | 1스푼 |\n| 굴소스 | 1.5스푼 |\n| 진간장 | 1스푼 |\n| 맛술 | 3스푼 |\n| 후추 | 약간 |\n| 참기름 | 1스푼 |\n| 통깨 | 약간 |\n\n**만드는 법**\n1. 우삼겹 300g을 팬에 노릇하게 볶아 그릇에 따로 덜어둡니다.\n2. 팬에 남은 고기 기름에 대파 1대와 고춧가루 1스푼을 볶아 향을 냅니다.\n3. 다진 마늘 1스푼, 양파 1개, 청양고추 1개를 넣고 강불에 빠르게 볶습니다.\n4. 숙주 300g과 양념(굴소스 1.5스푼, 진간장 1스푼, 맛술 3스푼, 후추)을 넣고 최고 화력에서 빠르게 볶아냅니다.\n5. 덜어둔 우삼겹을 합쳐 섞은 뒤 참기름 1스푼과 통깨로 마무리합니다.\n\n**팁**\n- (자료 없음)\n\n### G. 매곰대패삼겹 (레시피/메인/한식/매곰대패삼겹.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 대패삼겹 | 600g |\n| 대파 | 1개 |\n| 다진 마늘 | 듬뿍 3스푼 |\n| 후추 | 1/3스푼 |\n| 고춧가루 | 4스푼 |\n| 진간장 | 3스푼 |\n| 설탕 | 2스푼 |\n| 굴소스 | 1스푼 |\n| 맛술 | 1스푼 |\n| 물 | 400ml |\n| 밥 (팁에만 나옴) | 한 공기 |\n| 김가루 (팁에만 나옴) | 양 없음 |\n\n**만드는 법**\n1. 팬에 대패 삼겹을 넣고 후추 톡톡 뿌려 익혀주세요\n2. 거의 다 익으면 고기 기름에 위에 있는 양념들 넣어서 볶아주세요 (싱거우면 간장으로 간 하세요)\n3. 물 400ml 넣고 마늘 듬~뿍 세스푼 넣어요\n4. 파 한개 썰어 넣고 5분간 중불에 졸여주면 끝이에요\n\n**팁**\n- 그냥 밥에 올려 먹어도 맛있지만 한국인이라면 볶음밥 가야죠?\n- 고기 조금 남겨서 밥 한 공기, 김가루 넣고 바닥에 누르듯 볶아주면 힐링 끝이에요\n\n### H. 우삼겹갈비탕 (레시피/국/우삼겹갈비탕.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 우삼겹 | 양 없음 |\n| 다진 파 | 양 없음 |\n| 다진 마늘 | 양 없음 |\n| 당면(선택사항) | 양 없음 |\n| 굴소스 (양념) | 1숟갈 |\n| 참치액 (양념) | 1숟갈 |\n| 다진 마늘 (양념) | 1숟갈 |\n| 후추 (양념) | 양 없음 |\n| 물 (만드는 법에만 나옴) | 500ml |\n\n**만드는 법**\n1. 뚝배기에 우삼겹 볶다가 물 500ml 넣고 굴소스1, 참치액1, 다진 마늘1 넣고 끓여줍니다\n2. 끓어오를 때 생기는 거품을 최대한 제거해주세요!\n3. 당면 넣고 파 2줌 넣고 후추 넣어주면 완-성\n\n**팁**\n- (자료 없음)\n\n### I. 오리주물럭 (레시피/메인/한식/오리주물럭.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 생오리정육 | 500g |\n| 양파 | 1개 |\n| 부추 | 한 줌 |\n| 팽이버섯 | 1봉 |\n| 다진 마늘 (만드는 법에만 나옴) | 1T |\n| 고춧가루 (만드는 법에만 나옴) | 2T |\n| 원당 (만드는 법에만 나옴) | 1T |\n| 맛술 (만드는 법에만 나옴) | 2T |\n| 고추장 (만드는 법에만 나옴) | 2T |\n| 진간장 (만드는 법에만 나옴) | 3T |\n| 후추 (만드는 법에만 나옴) | 톡톡 |\n| 생강가루 (만드는 법에만 나옴) | 톡톡 |\n| 쌈무 (팁에만 나옴) | 양 없음 |\n\n**만드는 법**\n0. 오리고기 핏물을 제거 한다.\n1. 오리고기에 양념을 한다. (다진 마늘 1T, 고춧가루 2T, 원당 1T, 맛술 2T, 고추장 2T, 진간장3T, 후추 톡톡 생강가루 톡톡)\n2. 양파 1개는 채썰고 부추는 양파 길이로, 팽이버섯은 밑동 잘라 손으로 가닥가닥 찢어 둔다.\n3. 팬에 오리고기와 양파를 넣고 중강불에서 볶는다.\n4. 양파가 거의 다 익으면 팽이버섯을 넣고 익힌다.\n5. 불끄기 직전이나 불을 끈 뒤 잔열에 부추를 익힌다.\n\n**팁**\n- 쌈무랑 같이 먹어도 정말 맛있어요\n\n### J. 얼큰만둣국 (레시피/국/얼큰만둣국.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 만두 | 먹고싶은 만큼 |\n| 당면 | 한줌 |\n| 계란 | 1개 |\n| 오일 | 2큰술 |\n| 대파 | 1대 |\n| 고춧가루 | 2큰술 |\n| 물 | 3컵(600ml) |\n| 코인육수 | 2개 |\n| 다진 마늘 | 1큰술 |\n| 국간장 | 1큰술 |\n| 참치액 | 1큰술 |\n| 후추 | 양 없음 |\n| 청양고추 (팁에만 나옴) | 양 없음 |\n\n**만드는 법**\n1. 약불에서 오일 두르고 대파, 고춧가루 넣어 고추기름을 만들어주세요\n2. 물 3컵(600ml) 부어주고 코인육수 2개, 다진 마늘 1큰술, 국간장 1큰술, 참치액 1큰술 넣고 끓여주세요\n3. 육수가 끓어오르면 미리 불려둔 당면 넣고 만두 예쁘게 올려주세요.\n4. 계란 풀어서 휘리릭 둘러주고 후추 뿌려 한소끔 끓여주면 완성\n\n**팁**\n- 집에 청양고추 있으시면 꼭 추가해서 드세요 (얼큰함이 더해져 땀이 줄줄 나고 술이 술술 들어가요)\n\n### K. 매콤짬뽕파스타 (레시피/메인/그외/매콤짬뽕파스타.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 새우나 해산물 (냉동실에 있는 것) | 양 없음 |\n| 양파 | 반개 |\n| 고추 | 양 없음 |\n| 오일 | 양 없음 |\n| 마늘 | 양 없음 |\n| 대파 | 양 없음 |\n| 고춧가루 | 2T |\n| 치킨스톡 | 1T |\n| 물 | 500ml |\n| 파스타 | 양 없음 |\n| 맛술 | 1T |\n| 굴소스 | 1T |\n| 케첩 | 2T |\n\n**만드는 법**\n1. 냉동실에 새우나 해산물 있는거 해동시키기\n2. 양파반개 고추 썰어주기\n3. 팬에 오일두르고 마늘 대파 볶아주기\n4. 고춧가루2T 볶으면서 고추기름 내주고 치킨스톡1T 물 500ml 파스타 넣고 끓여주기\n5. 끓으면 해물 넣어주기\n6. 맛술1T 굴소스1T 케첩2T 어느정도 졸여지면 양파 고추 넣어주기\n7. 파스타면이 익으면 완성\n\n**팁**\n- (자료 없음)\n\n### L. 집코바치킨 (레시피/사이드/집코바치킨.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 닭다리살 | 650g |\n| 식용유 | 양 없음 |\n| 청양고추 | 양 없음 |\n| 진간장 (양념장) | 3 |\n| 설탕 (양념장) | 2 |\n| 올리고당 (양념장) | 5 |\n| 고추장 (양념장) | 1 |\n| 고춧가루 (양념장) | 2 |\n| 굴소스 (양념장) | 1 |\n| 케첩 (양념장) | 1 |\n| 다진 마늘 (양념장) | 1 |\n| 후추 (만드는 법에만 나옴) | 양 없음 |\n| 사리 (팁에만 나옴) | 양 없음 |\n| 밥 (팁에만 나옴) | 양 없음 |\n| 우동 사리 (팁에만 나옴) | 양 없음 |\n| 라면 사리 (팁에만 나옴) | 양 없음 |\n| 당면 (팁에만 나옴) | 양 없음 |\n| 치즈 (팁에만 나옴) | 양 없음 |\n\n**만드는 법**\n1. 기름 두른 팬에, 닭 껍질이 아래로 가도록 놓고 후추 뿌려 구워주세요.\n2. 중불에서 닭이 노릇해질 때까지 뒤집어가며 구워주세요.\n3. 어느 정도 익었으면, 먹기 좋은 크기로 잘라주세요.\n4. 안까지 익도록 조금 더 볶아주세요.\n5. 약불로 줄이고 양념장과 청양고추 넣어 한 번 볶아주면 끝!\n\n**팁**\n- 좋아하는 사리는 한 번 삶아서 마지막에 넣어주세요\n- 취향껏 청양고추로 맵기 조절해서 먹으면\n- 밥이랑 비벼 먹어도 맛있고 우동 사리, 라면 사리, 당면, 치즈, 그냥 어떻게 먹어도 맛있으니까\n\n### M. 김치찜 (레시피/메인/한식/김치찜.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 잘 익은 김치 | 1/2포기 |\n| 삼겹살 | 500g |\n| 김칫국물 | 1국자 |\n| 물 | 400ml |\n| 고춧가루 | 2T |\n| 설탕(알룰로스) | 1T |\n| 진간장 | 1T |\n| 참치액 | 1T |\n| 통깨 | 양 없음 |\n\n**만드는 법**\n1. 냄비에 잘 익은 김치와 삼겹살을 넣어주세요.\n2. 김칫국물과 물을 붓고 고춧가루, 설탕, 진간장, 참치액을 넣어주세요.\n3. 뚜껑을 닫고 중약불에서 30분 이상 푹 끓여주세요.\n4. 김치가 푹 익고 고기가 부드러워지면 통깨 살살 뿌려 마무리하면 끝!\n\n**팁**\n- 김치 푹 찢어서 삼겹살 돌돌 말아 드셔보세요\n\n### N. 된장찌개 (레시피/국/된장찌개.md)\n**분량**: (자료 없음)\n\n**재료**\n| 재료 | 양 |\n|---|---|\n| 올리브오일 | 살짝 |\n| 된장 | 2T |\n| 쌈장 | 0.8T |\n| 고춧가루 | 1T |\n| 쌀뜨물 | 600ml |\n| 차돌박이 | 250g |\n| 애호박 | 1/3개 |\n| 양파 | 1/2개 |\n| 두부 | 1/2모 |\n| 청양고추 | 1개 |\n| 대파 | 약간 |\n\n**만드는 법**\n1. 냄비에 올리브오일을 살짝 두르고 된장, 쌈장과 고춧가루를 넣고 약불에서 타지 않게 짧게 볶아주세요.\n2. 쌀뜨물을 붓고 잘 풀어준 뒤 채소와 두부를 넣어 끓여주세요.\n3. 차돌박이와 청양고추, 대파 넣고 한소끔 더 끓이면 끝!\n\n**팁**\n- 된장과 고춧가루는 오래 볶으면 탈 수 있으니 짧게 볶는 게 포인트예요.\n- 된장을 물에 바로 풀지 않고 기름에 된장부터 달달 볶아주는 게 포인트!\n- 된장을 한번 볶아주니 구수한 맛은 더 진해지고 쌈장이 들어가 감칠맛까지 제대로\n\n## 3. 한 주간 식재료 목록\n\n**분량**: 가족이 몇 명인지는 (자료 없음)입니다. 그래서 레시피에 적힌 분량을 그대로 적었습니다.\n\n### 소스 (지침 3: 양 없이 이름만)\n\n| 소스 | 쓰는 메뉴 |\n|---|---|\n| 간장 | 양배추 돼지고기 볶음 · 목살스테이크 · 부타노가쿠니 |\n| 진간장 | 우삼겹 숙주볶음 · 매곰대패삼겹 · 오리주물럭 · 집코바치킨 · 김치찜 |\n| 국간장 | 얼큰만둣국 |\n| 미림 | 부타노가쿠니 |\n| 참치액 | 계란찜 · 부타노가쿠니 · 우삼겹갈비탕 · 얼큰만둣국 · 김치찜 |\n| 굴소스 | 양배추 돼지고기 볶음 · 목살스테이크 · 우삼겹 숙주볶음 · 매곰대패삼겹 · 우삼겹갈비탕 · 매콤짬뽕파스타 · 집코바치킨 |\n| 설탕 | 목살스테이크 · 부타노가쿠니 · 매곰대패삼겹 · 집코바치킨 · 김치찜(설탕(알룰로스)) |\n| 소금 | 양배추 돼지고기 볶음 · 계란찜 · 부타노가쿠니(고명) |\n| 식용유 | 양배추 돼지고기 볶음 · 집코바치킨 |\n| 맛술 | 목살스테이크 · 우삼겹 숙주볶음 · 매곰대패삼겹 · 오리주물럭 · 매콤짬뽕파스타 |\n| 된장 | 된장찌개 |\n| 고추장 | 오리주물럭 · 집코바치킨 |\n| 물 | 봉골레 수제비(반죽) · 목살스테이크 · 계란찜 · 부타노가쿠니 · 매곰대패삼겹 · 우삼겹갈비탕 · 얼큰만둣국 · 매콤짬뽕파스타 · 김치찜 |\n| 다진 마늘 | 목살스테이크 · 부타노가쿠니 · 우삼겹 숙주볶음 · 매곰대패삼겹 · 우삼겹갈비탕 · 오리주물럭 · 얼큰만둣국 · 집코바치킨 |\n| 고춧가루 | 우삼겹 숙주볶음 · 매곰대패삼겹 · 오리주물럭 · 얼큰만둣국 · 매콤짬뽕파스타 · 집코바치킨 · 김치찜 · 된장찌개 |\n| 후추 | 양배추 돼지고기 볶음 · 우삼겹 숙주볶음 · 매곰대패삼겹 · 우삼겹갈비탕 · 오리주물럭 · 얼큰만둣국 · 집코바치킨 |\n| 참기름 | 우삼겹 숙주볶음 |\n| 통깨 | 우삼겹 숙주볶음 · 김치찜 |\n| 올리브오일 | 봉골레 수제비 · 된장찌개 |\n| 쌈장 | 된장찌개 |\n| 올리고당 | 집코바치킨 |\n| 식초 | 부타노가쿠니(고명) |\n| 케첩 | 매콤짬뽕파스타 · 집코바치킨 |\n\n### 재료 (지침 3: 양도 적음)\n\n| 재료 | 레시피에 적힌 양 | 쓰는 메뉴 |\n|---|---|---|\n| 백합 조개 | 양 없음 | 봉골레 수제비 (월) |\n| 돼지고기 | 300g(삼겹살, 목살, 전지 중 1택) | 양배추 돼지고기 볶음 (월) |\n| 목살 | 4-5덩이정도 | 목살스테이크 (화) |\n| 통삼겹살 | 양 없음 | 부타노가쿠니 (수) |\n| 우삼겹 | 300g + 양 없음 | 우삼겹 숙주볶음 (수) · 우삼겹갈비탕 (목) |\n| 대패삼겹 | 600g | 매곰대패삼겹 (목) |\n| 생오리정육 | 500g | 오리주물럭 (금) |\n| 만두 | 먹고싶은 만큼 | 얼큰만둣국 (금) |\n| 닭다리살 | 650g | 집코바치킨 (토) |\n| 새우나 해산물 (냉동실에 있는 것) | 양 없음 | 매콤짬뽕파스타 (토) |\n| 삼겹살 | 500g | 김치찜 (일) |\n| 차돌박이 | 250g | 된장찌개 (일) |\n| 계란 | 3개 + 양 없음 + 1개 | 계란찜 (화) · 부타노가쿠니 (수) · 얼큰만둣국 (금) |\n| 두부 | 1/2모 | 된장찌개 (일) |\n| 버터 | 200g 정도 | 봉골레 수제비 (월) |\n| 치즈 (팁에만 나옴) | 양 없음 | 집코바치킨 (토) |\n| 잘 익은 김치 | 1/2포기 | 김치찜 (일) |\n| 김칫국물 | 1국자 | 김치찜 (일) |\n| 양배추 | 900g(반통) | 양배추 돼지고기 볶음 (월) |\n| 양배추 샐러드 (만드는 법에만 나옴) | 양 없음 | 목살스테이크 (화) |\n| 대파 | 양 없음(파란 부분) + 양 없음(고명) + 1대 + 1개 + 1대 + 양 없음 + 약간 | 부타노가쿠니 (수) · 우삼겹 숙주볶음 (수) · 매곰대패삼겹 (목) · 얼큰만둣국 (금) · 매콤짬뽕파스타 (토) · 된장찌개 (일) |\n| 파 | 1대 | 양배추 돼지고기 볶음 (월) |\n| 다진 파 | 양 없음 | 우삼겹갈비탕 (목) |\n| 양파 | 1개 + 1개 + 반개 + 1/2개 | 우삼겹 숙주볶음 (수) · 오리주물럭 (금) · 매콤짬뽕파스타 (토) · 된장찌개 (일) |\n| 청양고추 | 1개 + 양 없음 + 1개 + 양 없음(팁에만 나옴) | 우삼겹 숙주볶음 (수) · 집코바치킨 (토) · 된장찌개 (일) · 얼큰만둣국 (금, 팁에만 나옴) |\n| 고추 | 양 없음 | 매콤짬뽕파스타 (토) |\n| 숙주 | 300g | 우삼겹 숙주볶음 (수) |\n| 부추 | 한 줌 | 오리주물럭 (금) |\n| 팽이버섯 | 1봉 | 오리주물럭 (금) |\n| 애호박 | 1/3개 | 된장찌개 (일) |\n| 마늘 | 양 없음 + 양 없음 | 봉골레 수제비 (월) · 매콤짬뽕파스타 (토) |\n| 다진 생강 | 1스푼 | 부타노가쿠니 (수) |\n| 생강가루 | 톡톡 | 오리주물럭 (금) |\n| 쌈무 (팁에만 나옴) | 양 없음 | 오리주물럭 (금) |\n| 쌀뜨물 | 600ml | 된장찌개 (일) |\n| 밀가루 | 500g (감자전분 들어갈 경우 450 (단위 자료 없음)) | 봉골레 수제비 (월) |\n| 감자전분 | 50 (단위 자료 없음) | 봉골레 수제비 (월) |\n| 전분 | 양 없음 | 목살스테이크 (화) |\n| 기름 | 양 없음 | 목살스테이크 (화) |\n| 오일 | 2큰술 + 양 없음 | 얼큰만둣국 (금) · 매콤짬뽕파스타 (토) |\n| 꿀 | 1스푼 | 부타노가쿠니 (수) |\n| 원당 | 1T | 오리주물럭 (금) |\n| 코인육수 | 2개 | 얼큰만둣국 (금) |\n| 치킨스톡 | 1T | 매콤짬뽕파스타 (토) |\n| 파스타 | 양 없음 | 매콤짬뽕파스타 (토) |\n| 당면 | 양 없음(선택사항) + 한줌 + 양 없음(팁에만 나옴) | 우삼겹갈비탕 (목) · 얼큰만둣국 (금) · 집코바치킨 (토, 팁에만 나옴) |\n| 밥 (팁에만 나옴) | 한 공기 + 양 없음 | 매곰대패삼겹 (목) · 집코바치킨 (토) |\n| 김가루 (팁에만 나옴) | 양 없음 | 매곰대패삼겹 (목) |\n| 사리 · 우동 사리 · 라면 사리 (팁에만 나옴) | 양 없음 | 집코바치킨 (토) |\n\n※ 소스 표에는 지침 3번에 이름이 있는 것만 넣었습니다. 기름(목살스테이크)·오일(얼큰만둣국·매콤짬뽕파스타)은 어떤 기름인지 자료에 없어, 전분(목살스테이크)·감자전분은 지침 3번의 \"전분가루\"와 같은 것인지 기준이 없어, 원당은 설탕과 다른 제품이라(표기통일.md) 재료 표에 원본 이름 그대로 두었습니다.\n※ 간장과 진간장은 다른 제품일 수 있어 소스 표에서 합치지 않았습니다. 대파·파·다진 파도 표기통일.md에 없는 차이라 따로 두었습니다(맨 위 \"확인 필요\" 참고).\n※ 남기 쉬운 재료: 양배추 나머지 반통은 화요일 목살스테이크의 양배추 샐러드에 씁니다. 애호박(1/3개만 씀), 팽이버섯(1봉), 부추(한 줌), 버터(200g 정도)는 이번 주에 다른 메뉴가 쓰지 않습니다. 필요한 만큼만 삽니다.\n";
+const FILE = "식단표_2026-12-08_3.md";
+
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>');
+const cells = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+
+// 아주 작은 마크다운 변환: 표, 목록, 문단
+function md(lines) {
+  let out = '', i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\s*\|/.test(l)) {
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const body = rows.filter((r, k) => !(k === 1 && /^\s*\|[\s|:-]+\|\s*$/.test(r)));
+      out += '<table><thead><tr>' + cells(body[0]).map(c => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' +
+        body.slice(1).map(r => '<tr>' + cells(r).map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(\s*)- (.*)$/))) out += '<div class="li' + (m[1].length >= 2 ? ' sub' : '') + '">• ' + inline(m[2]) + '</div>';
+    else if ((m = l.match(/^(\s*)(\d+)\. (.*)$/))) out += '<div class="li' + (m[1].length >= 2 ? ' sub' : '') + '">' + m[2] + '. ' + inline(m[3]) + '</div>';
+    else if (/^\s{2,}\S/.test(l)) out += '<div class="cont">' + inline(l.trim()) + '</div>';
+    else out += '<p>' + inline(l) + '</p>';
+    i++;
+  }
+  return out;
+}
+
+// ----- 마크다운 나누기 -----
+const lines = MD.split(/\r?\n/);
+const title = (lines.find(l => /^# /.test(l)) || '# 식단표').slice(2);
+const sections = {}; let cur = null;
+for (const l of lines) {
+  const h = l.match(/^## (\d+)\./);
+  if (h) { cur = h[1]; sections[cur] = []; continue; }
+  if (cur) sections[cur].push(l);
+}
+const head = []; for (const l of lines) { if (/^## /.test(l)) break; if (!/^# /.test(l)) head.push(l); }
+
+const dateM = FILE.match(/(\d{4})-(\d{2})-(\d{2})/);
+document.title = title + (dateM ? ' · ' + dateM[0] : '');
+document.getElementById('title').textContent = title;
+document.getElementById('date').textContent = dateM ? `${+dateM[1]}년 ${+dateM[2]}월 ${+dateM[3]}일에 만든 식단표` : FILE;
+document.getElementById('source').innerHTML = esc(FILE) + ' 에서 만들었습니다. ' + md(head.filter(l => l.trim() && !/^>/.test(l)));
+// 맨 위 '> ' 줄(예: > 확인 필요: …)은 제목 아래 눈에 띄게 보여 준다
+const alerts = head.filter(l => /^>\s*\S/.test(l)).map(l => l.replace(/^>\s*/, ''));
+if (alerts.length) {
+  const box = document.createElement('div');
+  box.className = 'alert';
+  box.innerHTML = alerts.map(a => '<div>' + inline(a) + '</div>').join('');
+  document.querySelector('header').append(box);
+}
+
+// 레시피
+const recipes = {};
+{
+  let r = null;
+  for (const l of (sections['2'] || [])) {
+    const m = l.match(/^### ([A-Z])\. (.+?) \((.+)\)\s*$/);
+    if (m) { r = { key: m[1], name: m[2], src: m[3], body: [] }; recipes[m[1]] = r; continue; }
+    if (r) r.body.push(l);
+  }
+}
+const recipeHtml = r => '<div class="recipe"><h3>' + esc(r.name) + '</h3><div class="src">' + esc(r.src) + '</div><div class="md">' + md(r.body) + '</div></div>';
+
+// 요일별 표
+const DAYS = '월화수목금토일';
+const todayIdx = (new Date().getDay() + 6) % 7;
+const weekBody = document.getElementById('week-body');
+const noteLines = [];
+for (const l of (sections['1'] || [])) {
+  if (!/^\s*\|/.test(l)) { noteLines.push(l); continue; }
+  const c = cells(l);
+  if (!DAYS.includes(c[0]) || c[0].length !== 1) continue;
+  const mm = c[1].match(/^(.+?)\s*\((.+)\)\s*$/);
+  const mainName = mm ? mm[1] : c[1];
+  const kind = mm && /한식/.test(mm[2]) ? '<span class="tag kr">한식</span>' : mm && /그\s*외/.test(mm[2]) ? '<span class="tag etc">그 외</span>' : '';
+  const sm = c[2].match(/^(국|사이드)\s*:\s*(.+)$/);
+  const side = sm ? esc(sm[2]) + '<span class="tag ' + (sm[1] === '국' ? 'soup' : 'side') + '">' + sm[1] + '</span>' : esc(c[2]);
+  const keys = (c[3] || '').match(/\b[A-Z]\b/g) || [];
+  const tr = document.createElement('tr');
+  tr.className = 'day' + (DAYS.indexOf(c[0]) === todayIdx ? ' today' : '');
+  tr.innerHTML = '<td><span class="dname">' + c[0] + '</span></td><td><span class="menu">' + esc(mainName) + '</span>' + kind +
+    '</td><td class="sidecol">' + side + '</td><td aria-hidden="true">▾</td>';
+  const det = document.createElement('tr');
+  det.className = 'detail'; det.hidden = true;
+  det.innerHTML = '<td colspan="4"><div class="recipes">' + keys.map(k => recipes[k] ? recipeHtml(recipes[k]) : '').join('') + '</div></td>';
+  tr.addEventListener('click', () => { det.hidden = !det.hidden; tr.lastChild.textContent = det.hidden ? '▾' : '▴'; });
+  weekBody.append(tr, det);
+}
+document.getElementById('week-notes').innerHTML = md(noteLines);
+
+// 식재료 목록
+function sub(name) {
+  const out = []; let on = false;
+  for (const l of (sections['3'] || [])) {
+    if (/^### /.test(l)) { on = l.includes(name); continue; }
+    if (on) out.push(l);
+  }
+  return out;
+}
+const tableRows = ls => ls.filter(l => /^\s*\|/.test(l)).map(cells).filter((c, k) => k >= 2 || false).filter(c => c[0]);
+const KEY = 'menu-check:' + FILE;
+const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+function buildList(kind, rows, render) {
+  const ul = document.getElementById(kind + '-list');
+  const count = () => {
+    const done = rows.filter(r => state[kind + ':' + r[0]]).length;
+    document.getElementById(kind + '-count').innerHTML = '<b>' + done + '</b> / ' + rows.length + (kind === 'shop' ? ' 담음' : ' 확인함');
+    document.getElementById('n-' + kind).textContent = rows.length;
+  };
+  ul.innerHTML = '';
+  for (const r of rows) {
+    const id = kind + ':' + r[0];
+    const li = document.createElement('li');
+    li.className = state[id] ? 'done' : '';
+    li.innerHTML = '<label><input type="checkbox"' + (state[id] ? ' checked' : '') + '>' + render(r) + '</label>';
+    li.querySelector('input').addEventListener('change', e => {
+      state[id] = e.target.checked; li.className = e.target.checked ? 'done' : ''; save(); count();
+    });
+    ul.append(li);
+  }
+  count();
+  document.getElementById(kind + '-hide').addEventListener('change', e => ul.classList.toggle('hide-done', e.target.checked));
+}
+const shopLines = sub('재료');
+buildList('shop', tableRows(shopLines), r =>
+  '<span><span class="nm">' + inline(r[0]) + '</span><span class="amt">' + inline(r[1] || '') + '</span></span><span class="use">' + inline(r[2] || '') + '</span>');
+buildList('sauce', tableRows(sub('소스')), r =>
+  '<span class="nm">' + inline(r[0]) + '</span><span class="use">' + inline(r[1] || '') + '</span>');
+const shopIntro = (sections['3'] || []).filter(l => /^\*\*분량/.test(l));
+document.getElementById('shop-foot').innerHTML = md(shopIntro.concat(shopLines.filter(l => !/^\s*\|/.test(l))));
+
+document.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
+  const kind = b.dataset.reset;
+  if (!confirm('체크를 모두 지울까요?')) return;
+  Object.keys(state).filter(k => k.startsWith(kind + ':')).forEach(k => delete state[k]);
+  save();
+  document.querySelectorAll('#' + kind + '-list li').forEach(li => { li.className = ''; li.querySelector('input').checked = false; });
+  document.getElementById(kind + '-count').querySelector('b').textContent = '0';
+}));
+
+// 탭
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 'tab-' + b.dataset.tab);
+  window.scrollTo({ top: 0 });
+}));
+</script>
+</body>
+</html>
